@@ -1,0 +1,43 @@
+# Runs PostgreSQL + the app (API and bundled frontend): docker compose up --build
+# then open http://localhost:8094
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: content_planner
+      POSTGRES_USER: planner
+      POSTGRES_PASSWORD: planner
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U planner -d content_planner"]
+      interval: 5s
+      retries: 10
+
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/content_planner
+      DB_USERNAME: planner
+      DB_PASSWORD: planner
+      JWT_SECRET: ${JWT_SECRET:-docker-compose-local-secret-change-me-0123456789}
+      DEMO_DATA_ENABLED: "true"
+      PUBLIC_URL: http://localhost:8094
+      # Optional: reminder emails and Supabase media storage (see README)
+      MAIL_HOST: ${MAIL_HOST:-}
+      MAIL_USERNAME: ${MAIL_USERNAME:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      STORAGE_PROVIDER: ${STORAGE_PROVIDER:-local}
+      SUPABASE_URL: ${SUPABASE_URL:-}
+      SUPABASE_SERVICE_KEY: ${SUPABASE_SERVICE_KEY:-}
+    volumes:
+      - media:/app/data
+    ports:
+      - "8094:8094"
+
+volumes:
+  pgdata:
+  media:

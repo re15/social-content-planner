@@ -1,0 +1,32 @@
+# Render Blueprint (free plan). Database: use a free Neon PostgreSQL and set DB_* in the dashboard.
+# Free web services have no persistent disk: for uploads that survive redeploys, use free Supabase
+# Storage (STORAGE_PROVIDER=supabase). The demo account's images are regenerated on every start.
+services:
+  - type: web
+    name: social-content-planner
+    runtime: docker
+    plan: free
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: DB_URL
+        sync: false
+      - key: DB_USERNAME
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: TOKEN_ENCRYPTION_KEY
+        sync: false
+      - key: PUBLIC_URL
+        sync: false
+      - key: DEMO_DATA_ENABLED
+        value: "true"
+      - key: STORAGE_PROVIDER
+        value: local
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_KEY
+        sync: false
+      - key: JAVA_OPTS
+        value: "-XX:MaxRAMPercentage=70 -XX:+UseSerialGC -Djava.awt.headless=true"

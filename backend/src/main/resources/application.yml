@@ -1,0 +1,79 @@
+spring:
+  application:
+    name: social-content-planner
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/content_planner}
+    username: ${DB_USERNAME:travel}
+    password: ${DB_PASSWORD:travel}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate.jdbc.time_zone: UTC
+  servlet:
+    multipart:
+      max-file-size: 25MB
+      max-request-size: 26MB
+  # Optional "time to post" emails for platforms you publish to by hand (Instagram, LinkedIn…).
+  mail:
+    host: ${MAIL_HOST:}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail.smtp.auth: true
+      mail.smtp.starttls.enable: true
+
+server:
+  port: ${PORT:8094}
+  error:
+    include-message: always
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  health:
+    mail:
+      enabled: false
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+
+app:
+  jwt:
+    secret: ${JWT_SECRET:local-dev-secret-change-me-please-0123456789}
+    expiry-minutes: ${JWT_EXPIRY_MINUTES:1440}
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5177}
+  demo:
+    enabled: ${DEMO_DATA_ENABLED:true}
+  public-url: ${PUBLIC_URL:http://localhost:5177}
+  # 32-byte base64 key for encrypting stored Bluesky sessions (AES-GCM). If empty, derived from JWT_SECRET.
+  token-encryption-key: ${TOKEN_ENCRYPTION_KEY:}
+  bluesky:
+    # Default PDS for logging in; accounts on other PDSes are resolved from the session.
+    service-url: ${BLUESKY_SERVICE_URL:https://bsky.social}
+    # Public, unauthenticated AppView used to read engagement counts.
+    appview-url: ${BLUESKY_APPVIEW_URL:https://public.api.bsky.app}
+  jobs:
+    enabled: ${JOBS_ENABLED:true}
+    publish-interval-ms: 30000
+    metrics-interval-ms: 7200000
+    reminder-from-address: ${REMINDER_FROM_ADDRESS:planner@contentplanner.local}
+  storage:
+    # local (files on disk) or supabase (free Supabase Storage bucket)
+    provider: ${STORAGE_PROVIDER:local}
+    local-dir: ${STORAGE_LOCAL_DIR:./data/media}
+    supabase-url: ${SUPABASE_URL:}
+    supabase-key: ${SUPABASE_SERVICE_KEY:}
+    supabase-bucket: ${SUPABASE_BUCKET:media}
+    # Lifetime of signed media URLs handed to the browser.
+    url-ttl-minutes: 120
+
+logging:
+  level:
+    com.contentplanner: INFO
